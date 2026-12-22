@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#315cbb">
+<title>همیار هشتم</title>
+<style>
+:root{
+  --bg:#f3f6fb;--card:#ffffff;--ink:#18243a;--muted:#66748a;--line:#e6ebf3;
+  --primary:#315cbb;--primary-2:#4679dc;--soft:#edf2ff;--ok-bg:#dff5e8;--ok:#17633b;
+  --bad-bg:#ffe5e5;--bad:#9d2b2b;--warn-bg:#fff7df;--warn:#73591b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.65}
+header{background:linear-gradient(135deg,#244b9b,var(--primary-2));color:#fff;padding:26px 18px 34px;border-radius:0 0 26px 26px}
+header h1{margin:0 0 6px;font-size:25px}
+header p{margin:0;color:#e5edff;font-size:13px}
+main{max-width:820px;margin:auto;padding:16px 16px 40px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:-20px}
+.stat{background:var(--card);border-radius:15px;padding:13px 10px;box-shadow:0 6px 18px #23385b14;text-align:center;border:1px solid var(--line)}
+.stat b{display:block;font-size:20px;color:var(--primary)}
+.stat small{color:var(--muted);font-size:12px}
+h2{font-size:18px;margin:24px 2px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 3px 12px #20385b09}
+.tile{cursor:pointer;text-align:right;transition:transform .12s ease,border-color .12s ease}
+.tile:hover{transform:translateY(-2px);border-color:#c6d5f5}
+.tile .emoji{font-size:25px}
+.tile b{display:block;margin:7px 0 4px}
+.progress{height:6px;background:#e8eef8;border-radius:999px;overflow:hidden;margin-top:8px}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-2))}
+.muted{color:var(--muted);font-size:12px;line-height:1.8}
+button{border:0;background:var(--primary);color:#fff;padding:10px 15px;border-radius:10px;font:inherit;cursor:pointer}
+button:hover{filter:brightness(.97)}
+button.light{background:var(--soft);color:var(--primary)}
+button.gray{background:#edf0f5;color:#35445d}
+button.sm{padding:6px 11px;font-size:12px;border-radius:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.back{margin-bottom:12px}
+.hidden{display:none}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid #dce3ee;border-radius:10px;font:inherit;background:#fff;margin:6px 0 10px;color:var(--ink)}
+textarea{min-height:105px;resize:vertical}
+.item{padding:12px 0;border-bottom:1px solid #edf0f5}
+.item:last-child{border:0}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;background:var(--soft);color:var(--primary);margin-inline-start:6px}
+.choice{display:block;width:100%;text-align:right;background:#f1f4fa;color:#23324a;margin:8px 0}
+.choice.correct{background:var(--ok-bg);color:var(--ok);font-weight:bold}
+.choice.wrong{background:var(--bad-bg);color:var(--bad)}
+.notice{background:var(--warn-bg);padding:12px 14px;border-radius:12px;color:var(--warn);font-size:12px;line-height:1.9;margin-top:14px}
+.timer{font-size:32px;font-weight:bold;color:var(--primary);text-align:center;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.flashcard{
+  min-height:185px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:26px 20px;border-radius:18px;background:linear-gradient(145deg,#ffffff,#f4f7ff);
+  border:2px solid #d7e2f8;cursor:pointer;user-select:none;transition:transform .15s ease,border-color .15s ease
+}
+.flashcard:hover{border-color:var(--primary-2);transform:translateY(-2px)}
+.flashcard.flipped{background:linear-gradient(145deg,#edf5ff,#e6f8ee);border-color:#9bd6b5}
+.flash-main{font-size:26px;font-weight:bold;color:var(--ink);margin:8px 0}
+.flash-sub{font-size:14px;color:var(--muted)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#18243a;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;z-index:50;box-shadow:0 8px 24px #0003}
+footer{text-align:center;color:#8a96a8;font-size:11px;padding:28px 12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📘 همیار هشتم</h1>
+  <p>همراه درس، خلاصه فصل، آزمون ۱۲ درس، فلش‌کارت و برنامه‌ریز · کاملاً آفلاین</p>
+</header>
+
+<main>
+  <section id="home">
+    <div class="stats">
+      <div class="stat"><b id="done">۰</b><small>آزمون انجام‌شده</small></div>
+      <div class="stat"><b id="notesCount">۰</b><small>یادداشت ذخیره‌شده</small></div>
+      <div class="stat"><b id="progressPct">۰٪</b><small>پیشرفت سرفصل‌ها</small></div>
+    </div>
+
+    <h2>
+      <span>درس‌های پایه هشتم</span>
+      <span style="flex:1;min-width:190px;max-width:260px">
+        <input id="subjectSearch" placeholder="جستجوی درس..." oninput="renderSubjects()" style="margin:0;padding:8px 11px;font-size:13px">
+      </span>
+    </h2>
+    <div class="grid" id="subjects"></div>
+
+    <h2>ابزارهای مطالعه</h2>
+    <div class="grid">
+      <div class="tile" onclick="show('quiz')"><span class="emoji">📝</span><b>آزمون موضوعی</b><span class="muted">بانک سؤال هر ۱۲ درس</span></div>
+      <div class="tile" onclick="show('flash')"><span class="emoji">🗂️</span><b>فلش‌کارت مرور سریع</b><span class="muted">واژگان عربی، انگلیسی و ادبیات</span></div>
+      <div class="tile" onclick="show('notes')"><span class="emoji">📒</span><b>یادداشت‌ها</b><span class="muted">ثبت، ویرایش و جستجوی نکته</span></div>
+      <div class="tile" onclick="show('planner')"><span class="emoji">📅</span><b>برنامه و تایمر</b><span class="muted">برنامه روزانه و پومودورو</span></div>
+      <div class="tile" onclick="show('about')"><span class="emoji">ℹ️</span><b>درباره و پشتیبان</b><span class="muted">خروجی، بازیابی و راهنما</span></div>
+    </div>
+
+    <div class="notice">
+      خلاصه فصل‌ها، فلش‌کارت‌ها و سؤال‌های تمرینی برای مرور سریع آفلاین تنظیم شده‌اند. برای امتحان‌های مدرسه، حتماً متن کتاب درسی و فعالیت‌های نسخه همان سال تحصیلی را معیار قرار بده.
+    </div>
+  </section>
+
+  <section id="detail" class="hidden">
+    <button class="light back" onclick="home()">← بازگشت</button>
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 id="subjectTitle" style="margin:0"></h2>
+      <span class="badge" id="subjectProgressBadge"></span>
+    </div>
+    <div class="panel">
+      <b>فهرست مطالعه و خلاصه نکات</b>
+      <div id="chapters"></div>
+    </div>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <button class="light back" onclick="home()">← بازگشت</button>
+    <h2>آزمون موضوعی</h2>
+    <div class="panel" style="margin-bottom:12px">
+      <div class="row">
+        <select id="quizSubject" onchange="startQuiz()" style="flex:1;margin:0"></select>
+        <button class="light sm" onclick="startQuiz()">شروع مجدد</button>
+      </div>
+    </div>
+    <div class="panel" id="quizBox"></div>
+    <div class="panel" style="margin-top:12px">
+      <b>تاریخچه آخرین آزمون‌ها</b>
+      <div id="quizHistory" class="muted">هنوز نتیجه‌ای ثبت نشده است.</div>
+    </div>
+  </section>
+
+  <section id="flash" class="hidden">
+    <button class="light back" onclick="home()">← بازگشت</button>
+    <h2>فلش‌کارت مرور سریع</h2>
+    <div class="panel" style="margin-bottom:12px">
+      <div class="row">
+        <select id="flashSubject" onchange="initFlash()" style="flex:1;margin:0">
+          <option value="all">همه دسته‌ها (عربی، انگلیسی، فارسی)</option>
+          <option value="عربی">عربی</option>
+          <option value="زبان انگلیسی">زبان انگلیسی</option>
+          <option value="فارسی">فارسی</option>
+        </select>
+        <button class="light sm" onclick="shuffleFlash()">تصادفی</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <span class="badge" id="flashBadge"></span>
+        <span class="muted" id="flashCounter"></span>
+      </div>
+      <div id="flashCard" class="flashcard" onclick="flipFlash()">
+        <div class="muted" id="flashSideLabel">روی کارت · برای دیدن پاسخ ضربه بزن</div>
+        <div class="flash-main" id="flashMain"></div>
+        <div class="flash-sub" id="flashSub"></div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:14px">
+        <button class="gray sm" onclick="moveFlash(-1)">← قبلی</button>
+        <button class="sm" onclick="flipFlash()">برگرداندن کارت</button>
+        <button class="gray sm" onclick="moveFlash(1)">بعدی →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="notes" class="hidden">
+    <button class="light back" onclick="home()">← بازگشت</button>
+    <h2>یادداشت‌های من</h2>
+    <div class="panel">
+      <input id="noteTitle" placeholder="عنوان یادداشت">
+      <select id="noteSubject"></select>
+      <textarea id="noteText" placeholder="نکته، فرمول یا خلاصه درس را بنویس..."></textarea>
+      <div class="row">
+        <button id="saveNoteBtn" onclick="saveNote()">ذخیره یادداشت</button>
+        <button class="gray hidden" id="cancelEditBtn" onclick="cancelEditNote()">انصراف</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <input id="noteSearch" placeholder="جستجو در عنوان یا متن یادداشت‌ها..." oninput="renderNotes()" style="margin-top:0">
+      <div id="noteList"></div>
+    </div>
+  </section>
+
+  <section id="planner" class="hidden">
+    <button class="light back" onclick="home()">← بازگشت</button>
+    <h2>برنامه مطالعه و تایمر</h2>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div class="panel">
+        <b>افزودن کار درسی</b>
+        <label class="muted">عنوان کار</label>
+        <input id="task" placeholder="مثلاً حل تمرین‌های معادله ریاضی">
+        <div class="row">
+          <div style="flex:1"><label class="muted">درس</label><select id="taskSubject" style="margin:4px 0 0"></select></div>
+          <div style="flex:1"><label class="muted">تاریخ</label><input id="taskDate" type="date" style="margin:4px 0 0"></div>
+        </div>
+        <button onclick="saveTask()" style="margin-top:10px">افزودن به برنامه</button>
+      </div>
+      <div class="panel">
+        <b>تایمر تمرکز</b>
+        <div class="timer" id="timerDisplay">۲۵:۰۰</div>
+        <div class="row" style="justify-content:center">
+          <button class="sm" onclick="toggleTimer()" id="timerBtn">شروع</button>
+          <button class="light sm" onclick="setTimer(25)">۲۵ دقیقه</button>
+          <button class="light sm" onclick="setTimer(5)">استراحت ۵ دقیقه</button>
+          <button class="gray sm" onclick="resetTimer()">ریست</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <b>فهرست کارها</b>
+        <select id="taskFilter" onchange="renderTasks()" style="width:auto;margin:0;padding:6px 10px">
+          <option value="all">همه</option>
+          <option value="open">انجام‌نشده</option>
+          <option value="done">انجام‌شده</option>
+        </select>
+      </div>
+      <div id="taskList"></div>
+    </div>
+  </section>
+
+  <section id="about" class="hidden">
+    <button class="light back" onclick="home()">← بازگشت</button>
+    <h2>درباره و پشتیبان‌گیری</h2>
+    <div class="panel">
+      <p><strong>همیار هشتم</strong> برای مطالعه منظم، یادداشت‌برداری، مرور سریع واژگان و آزمون‌های تمرینی دانش‌آموزان پایه هشتم طراحی شده است.</p>
+      <p class="muted">تمام یادداشت‌ها، برنامه‌ها، پیشرفت فصل‌ها و سابقه آزمون‌ها به‌صورت محلی در مرورگر (localStorage) ذخیره می‌شوند.</p>
+      <div class="row">
+        <button class="gray" onclick="exportData()">خروجی پشتیبان (JSON)</button>
+        <label class="button light sm" style="background:var(--soft);color:var(--primary);padding:10px 15px;border-radius:10px;cursor:pointer;margin:0">
+          بازیابی پشتیبان
+          <input type="file" accept="application/json" onchange="importData(event)" style="display:none">
+        </label>
+        <button class="gray" onclick="resetProgress()">پاک‌سازی سابقه آزمون</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>همیار هشتم · نسخه کامل آفلاین</footer>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const subjects = [
+  ['ریاضی','➗','عددهای صحیح و گویا، جبر، هندسه'],
+  ['علوم تجربی','🔬','فیزیک، شیمی، زیست و زمین'],
+  ['فارسی','📖','خوانداری، نوشتاری و دستور'],
+  ['نگارش','✍️','نوشتن، بازنویسی و انشا'],
+  ['عربی','🗣️','واژگان، ترجمه و قواعد'],
+  ['زبان انگلیسی','🔤','واژگان، دستور و مکالمه'],
+  ['مطالعات اجتماعی','🌍','تاریخ، جغرافیا و مدنی'],
+  ['پیام‌های آسمان','🕌','درس‌های دینی و اخلاقی'],
+  ['قرآن','📗','روخوانی، تجوید و مفاهیم'],
+  ['کار و فناوری','💻','مهارت، پروژه و فناوری'],
+  ['تفکر و سبک زندگی','💡','مهارت‌های زندگی و تصمیم‌گیری'],
+  ['فرهنگ و هنر','🎨','هنر، طراحی و خلاقیت']
+];
+
+const topics = {
+  'ریاضی':['عددهای صحیح و گویا','عددهای اول','چندضلعی‌ها','جبر و معادله','بردار و مختصات','مثلث','توان و جذر','آمار و احتمال'],
+  'علوم تجربی':['مخلوط و جداسازی مواد','تغییرهای شیمیایی در خدمت زندگی','از درون اتم چه خبر','تنظیم عصبی','حس و حرکت','تنظیم هورمونی','الفبای زیست‌فناوری','تولیدمثل در جانداران'],
+  'فارسی':['ستایش و نیایش','خوانش و قلمرو زبانی','قلمرو ادبی و آرایه‌ها','تمرین‌های املا و نگارش'],
+  'نگارش':['فعالیت‌های نوشتاری','انشانویسی و ساختار متن','ویرایش و خلاصه‌نویسی'],
+  'عربی':['اسم اشاره و ضمیرها','فعل ماضی و مضارع','ترجمه جمله‌های پایه‌ای','مکالمه و واژگان کلیدی'],
+  'زبان انگلیسی':['My Nationality','My Week','My Abilities','My Health','My City','My Village'],
+  'مطالعات اجتماعی':['جغرافیا و محیط زیست','تاریخ ایران و اسلام','زندگی اجتماعی و مدنی'],
+  'پیام‌های آسمان':['شناخت خدا و آفرینش','الگوهای اخلاقی','احکام و زندگی روزمره'],
+  'قرآن':['روخوانی و روان‌خوانی','آشنایی با قواعد تجوید','پیام‌های قرآنی'],
+  'کار و فناوری':['ایمنی و کارگروهی','فناوری اطلاعات و ارائه','طراحی و ساخت پروژه'],
+  'تفکر و سبک زندگی':['مدیریت زمان و برنامه‌ریزی','ارتباط مؤثر و تصمیم‌گیری','آداب و مسئولیت‌پذیری'],
+  'فرهنگ و هنر':['طراحی و ترکیب‌بندی','رنگ‌شناسی و خوشنویسی','هنرهای بومی و خلاقیت']
+};
+
+const summaries = {
+  'عددهای صحیح و گویا':'در جمع و تفریق عددهای صحیح، هم‌علامت‌ها را با هم و ناهم‌علامت‌ها را با حفظ علامت قدرمطلق بزرگ‌تر محاسبه کن.',
+  'عددهای اول':'عدد اول طبیعی بزرگ‌تر از ۱ است که دقیقاً دو شمارنده مثبت (۱ و خودش) دارد؛ عدد ۲ تنها عدد اول زوج است.',
+  'جبر و معادله':'در حل معادله، هدف تنها نگه‌داشتن مجهول در یک طرف تساوی با اعمال عملیات وارون روی هر دو طرف است.',
+  'مخلوط و جداسازی مواد':'انتخاب روش جداسازی (سرریز، صاف‌کردن، تقطیر، کروماتوگرافی) به تفاوت ویژگی‌های اجزای مخلوط بستگی دارد.',
+  'تنظیم عصبی':'دستگاه عصبی با پیام‌های الکتریکی سریع عمل می‌کند و از مغز، نخاع و اعصاب تشکیل شده است.'
+};
+
+const questions = [
+  {s:'ریاضی',q:'حاصل ۷ + (−۳) کدام است؟',a:['۴','۱۰','−۴','−۱۰'],c:0,e:'۷ + (−۳) = ۴'},
+  {s:'ریاضی',q:'کدام گزینه یک عدد اول است؟',a:['۹','۱۵','۱۱','۲۱'],c:2,e:'عدد ۱۱ فقط دو شمارنده مثبت دارد: ۱ و ۱۱.'},
+  {s:'ریاضی',q:'جواب معادله ۲x + ۳ = ۱۱ چیست؟',a:['۳','۴','۵','۷'],c:1,e:'۲x = ۸ پس x = ۴.'},
+  {s:'علوم تجربی',q:'واحد اصلی ساختار بدن جانداران چیست؟',a:['بافت','اندام','سلول','دستگاه'],c:2,e:'سلول، واحد بنیادی ساختار و کار جانداران است.'},
+  {s:'علوم تجربی',q:'کدام روش برای جداسازی رنگدانه‌های جوهر مناسب‌تر است؟',a:['ته‌نشینی','کاغذ صافی ساده','کروماتوگرافی','مغناطیس'],c:2,e:'کروماتوگرافی برای جداسازی اجزای رنگی مخلوط‌ها به‌کار می‌رود.'},
+  {s:'فارسی',q:'در کدام گزینه آرایه «تشبیه» وجود دارد؟',a:['دریا آرام بود','دانش مانند چراغی در تاریکی است','باد وزید','باران آمد'],c:1,e:'دانش به چراغ تشبیه شده است.'},
+  {s:'فارسی',q:'به واژه‌های هم‌معنی چه می‌گویند؟',a:['متضاد','مترادف','هم‌آوا','کنایه'],c:1,e:'واژه‌های هم‌معنی، مترادف هستند.'},
+  {s:'نگارش',q:'ساختار استاندارد یک انشا کدام است؟',a:['پایان، مقدمه، بدنه','مقدمه، بدنه، نتیجه‌گیری','فقط مقدمه','پرسش و پاسخ'],c:1,e:'هر انشای منظم از مقدمه، بدنه اصلی و نتیجه‌گیری تشکیل می‌شود.'},
+  {s:'نگارش',q:'هدف از ویرایش متن چیست؟',a:['طولانی‌تر کردن متن','اصلاح خطاهای املایی و نگارشی و روان‌تر کردن متن','حذف عنوان','نوشتن بدون بندبندی'],c:1,e:'ویرایش باعث دقت، زیبایی و خوانایی بیشتر نوشته می‌شود.'},
+  {s:'عربی',q:'معنی کلمه «مَدرَسَة» چیست؟',a:['کتابخانه','مدرسه','دفتر','کلاس'],c:1,e:'مَدرَسَة به معنی مدرسه است.'},
+  {s:'عربی',q:'کدام ضمیر برای «او (مذکر)» به‌کار می‌رود؟',a:['هِيَ','أَنْتَ','هُوَ','نَحْنُ'],c:2,e:'هُوَ ضمیر مفرد مذکر غایب (او) است.'},
+  {s:'زبان انگلیسی',q:'Which word completes: "She ___ speak English well."?',a:['is','can','are','do'],c:1,e:'برای بیان توانایی از فعل کمکی can استفاده می‌شود.'},
+  {s:'زبان انگلیسی',q:'Which word means "ملیت"?',a:['Nationality','Ability','Health','Village'],c:0,e:'Nationality به معنای ملیت است.'},
+  {s:'مطالعات اجتماعی',q:'کدام گزینه از منابع مهم آب‌های شیرین روی زمین است؟',a:['اقیانوس‌ها','دریاهای آزاد','یخچال‌های طبیعی و رودها','آب‌های شور کویری'],c:2,e:'بیشتر آب شیرین قابل دسترس در رودها، دریاچه‌های شیرین و یخچال‌ها است.'},
+  {s:'مطالعات اجتماعی',q:'رعایت قانون در جامعه چه نتیجه‌ای دارد؟',a:['ایجاد بی‌نظمی','تضییع حقوق دیگران','برقراری امنیت و عدالت','کاهش همکاری'],c:2,e:'قانون برای حفظ نظم، امنیت و حقوق همه شهروندان وضع می‌شود.'},
+  {s:'پیام‌های آسمان',q:'مهم‌ترین ویژگی دوست خوب کدام است؟',a:['دروغ‌گویی','تشویق به کارهای نیک','مسخره کردن دیگران','بی‌توجهی به درس'],c:1,e:'دوست خوب انسان را به کارهای درست و رشد اخلاقی کمک می‌کند.'},
+  {s:'پیام‌های آسمان',q:'قدردانی از نعمت‌های خداوند با چه کاری کامل می‌شود؟',a:['اسراف کردن','استفاده درست از نعمت‌ها','ناشکری','فراموش کردن دیگران'],c:1,e:'شکر واقعی، به‌کارگیری درست نعمت‌ها در مسیر مفید است.'},
+  {s:'قرآن',q:'در هنگام خواندن قرآن کریم چه کاری سفارش شده است؟',a:['شتاب‌زدگی','گوش فرا دادن و دقت در معنا','بلند صحبت کردن','نادیده گرفتن علائم'],c:1,e:'دقت، آرامش و تدبر در آیات هنگام تلاوت سفارش شده است.'},
+  {s:'قرآن',q:'کدام‌یک نشانه احترام به قرآن است؟',a:['قرار دادن در مکان پاکیزه و مناسب','خم کردن برگ‌ها','نوشتن بی‌مورد روی متن','خواندن با بی‌دقتی'],c:0,e:'نگهداری با احترام و تلاوت با آرامش از آداب قرآن است.'},
+  {s:'کار و فناوری',q:'کدام مورد از اصول مهم کار گروهی است؟',a:['انجام همه کارها توسط یک نفر','تقسیم کار و مسئولیت‌پذیری','بی‌توجهی به نظر اعضا','نداشتن زمان‌بندی'],c:1,e:'تقسیم وظایف و گوش دادن به نظرها باعث موفقیت پروژه می‌شود.'},
+  {s:'کار و فناوری',q:'برای ایمنی در کارگاه فنی چه کاری ضروری است؟',a:['رعایت نکات ایمنی و استفاده از ابزار مناسب','شوخی با ابزار تیز','کار بدون راهنمایی','رها کردن وسایل در راهرو'],c:0,e:'پیشگیری از حادثه با رعایت اصول ایمنی و کار صحیح با ابزار آغاز می‌شود.'},
+  {s:'تفکر و سبک زندگی',q:'نخستین گام در مدیریت زمان مطالعه چیست؟',a:['شروع بدون برنامه','فهرست کردن کارها و اولویت‌بندی','به تعویق انداختن کارها','انجام چند کار به‌صورت هم‌زمان'],c:1,e:'اولویت‌بندی کارها باعث تمرکز و استفاده بهینه از زمان می‌شود.'},
+  {s:'تفکر و سبک زندگی',q:'در گفت‌وگوی مؤثر چه مهارتی اهمیت دارد؟',a:['قطع کردن حرف دیگران','گوش دادن فعال و احترام','قضاوت عجولانه','عصبانیت'],c:1,e:'گوش دادن فعال به درک بهتر نظر طرف مقابل کمک می‌کند.'},
+  {s:'فرهنگ و هنر',q:'کدام گزینه جزء رنگ‌های اصلی است؟',a:['سبز','نارنجی','آبی','بنفش'],c:2,e:'سه رنگ اصلی در رنگ‌شناسی سنتی: قرمز، زرد و آبی هستند.'},
+  {s:'فرهنگ و هنر',q:'هدف از ترکیب‌بندی در نقاشی چیست؟',a:['پراکنده کردن عناصر بدون نظم','چینش متعادل و هدفمند عناصر در کادر','فقط استفاده از یک خط','حذف پس‌زمینه'],c:1,e:'ترکیب‌بندی درست نگاه بیننده را به‌خوبی در اثر هدایت می‌کند.'}
+];
+
+const flashcards = [
+  {s:'عربی',f:'مَدرَسَة',b:'مدرسه',h:'اسم مکان'},
+  {s:'عربی',f:'کِتاب',b:'کتاب',h:'جمع: کُتُب'},
+  {s:'عربی',f:'قَلَم',b:'خودکار / قلم',h:'جمع: أَقْلام'},
+  {s:'عربی',f:'بَیت',b:'خانه',h:'جمع: بُیوت'},
+  {s:'عربی',f:'هُوَ / هِيَ',b:'او (مذکر) / او (مؤنث)',h:'ضمیر غایب'},
+  {s:'عربی',f:'نَحْنُ',b:'ما',h:'ضمیر متکلم مع‌الغیر'},
+  {s:'زبان انگلیسی',f:'Nationality',b:'ملیت',h:'Example: My nationality is Iranian.'},
+  {s:'زبان انگلیسی',f:'Ability',b:'توانایی',h:'Used with "can"'},
+  {s:'زبان انگلیسی',f:'Health',b:'سلامتی',h:'Example: Good health is important.'},
+  {s:'زبان انگلیسی',f:'Village',b:'روستا',h:'Opposite: City'},
+  {s:'زبان انگلیسی',f:'Week',b:'هفته',h:'7 days make a week.'},
+  {s:'زبان انگلیسی',f:'Speak',b:'صحبت کردن',h:'Can you speak English?'},
+  {s:'فارسی',f:'مترادف',b:'هم‌معنی',h:'مانند: خوشحال و شاد'},
+  {s:'فارسی',f:'متضاد',b:'مخالف / برابر در معنا',h:'مانند: روشنایی و تاریکی'},
+  {s:'فارسی',f:'تشبیه',b:'مانند کردن چیزی به چیز دیگر',h:'از آرایه‌های ادبی مهم'},
+  {s:'فارسی',f:'واژه‌های هم‌آوا',b:'واژه‌هایی با تلفظ یکسان و املای متفاوت',h:'مانند: خوار و خار'}
+];
+
+const $ = id => document.getElementById(id);
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const loadJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } };
+const saveJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+let count = Number(localStorage.getItem('quizDone') || 0);
+let editingNoteIdx = null;
+let qi = 0, score = 0, activePool = questions;
+let flashPool = [...flashcards], fi = 0, isFlipped = false;
+
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.add('hidden'), 2200);
+}
+
+function getChapterList(name){
+  return topics[name] || ['آشنایی با سرفصل‌های کتاب','مطالعه درس و یادداشت نکته‌ها','تمرین، حل مسئله و مرور'];
+}
+
+function getSubjectProgress(name){
+  const doneMap = loadJson('chaptersDone', {});
+  const list = getChapterList(name);
+  const done = list.filter((_, i) => doneMap[`${name}::${i}`]).length;
+  return { done, total: list.length, pct: Math.round((done / list.length) * 100) };
+}
+
+function calcTotalProgress(){
+  let done = 0, total = 0;
+  subjects.forEach(([name]) => {
+    const p = getSubjectProgress(name);
+    done += p.done;
+    total += p.total;
+  });
+  return total ? Math.round((done / total) * 100) : 0;
+}
+
+function renderSubjects(){
+  const q = ($('subjectSearch')?.value || '').trim();
+  const filtered = subjects.filter(([name, , desc]) => !q || name.includes(q) || desc.includes(q));
+  $('subjects').innerHTML = filtered.map(([name, emoji, desc]) => {
+    const p = getSubjectProgress(name);
+    return `<div class="tile" onclick="openSubject('${name}')">
+      <span class="emoji">${emoji}</span>
+      <b>${name}</b>
+      <span class="muted">${desc}</span>
+      <div class="progress"><i style="width:${p.pct}%"></i></div>
+      <div class="muted" style="margin-top:4px">${fa(p.done)} از ${fa(p.total)} بخش (${fa(p.pct)}٪)</div>
+    </div>`;
+  }).join('') || '<div class="muted">درسی با این عبارت پیدا نشد.</div>';
+}
+
+function renderHome(){
+  renderSubjects();
+  $('done').textContent = fa(count);
+  $('notesCount').textContent = fa(loadJson('notes', []).length);
+  $('progressPct').textContent = fa(calcTotalProgress()) + '٪';
+}
+
+function populateSelects(){
+  const opts = subjects.map(([n]) => `<option value="${n}">${n}</option>`).join('');
+  $('noteSubject').innerHTML = opts;
+  $('taskSubject').innerHTML = opts;
+  $('quizSubject').innerHTML = '<option value="all">همه درس‌ها (۲۵ سؤال)</option>' +
+    subjects.map(([n]) => `<option value="${n}">${n}</option>`).join('');
+}
+
+function hideAll(){
+  ['home','detail','quiz','flash','notes','planner','about'].forEach(x => $(x).classList.add('hidden'));
+}
+
+function show(id){
+  hideAll();
+  $(id).classList.remove('hidden');
+  if(id === 'notes'){ renderNotes(); }
+  if(id === 'planner'){ renderTasks(); updateTimerDisplay(); }
+  if(id === 'quiz'){ startQuiz(); renderQuizHistory(); }
+  if(id === 'flash'){ initFlash(); }
+}
+
+function home(){ show('home'); renderHome(); }
+
+function openSubject(name){
+  show('detail');
+  $('subjectTitle').textContent = name;
+  const doneMap = loadJson('chaptersDone', {});
+  const list = getChapterList(name);
+  const p = getSubjectProgress(name);
+  $('subjectProgressBadge').textContent = `${fa(p.done)} از ${fa(p.total)} خوانده‌شده`;
+  $('chapters').innerHTML = list.map((t, i) => {
+    const key = `${name}::${i}`;
+    const checked = !!doneMap[key];
+    const tip = summaries[t] || 'نکته‌های کلیدی این بخش را در دفتر یادداشت وارد کن و پس از مرور، تیک مطالعه را بزن.';
+    return `<div class="item">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" style="width:auto;margin:0" ${checked ? 'checked' : ''} onchange="toggleChapter('${name}',${i},this.checked)">
+        <b>${fa(i+1)}. ${t}</b>
+      </label>
+      <p class="muted" style="margin:6px 24px 0">${escapeHtml(tip)}</p>
+    </div>`;
+  }).join('');
+}
+
+function toggleChapter(name, idx, val){
+  const map = loadJson('chaptersDone', {});
+  map[`${name}::${idx}`] = val;
+  saveJson('chaptersDone', map);
+  openSubject(name);
+  renderHome();
+  toast(val ? 'بخش به‌عنوان خوانده‌شده ثبت شد.' : 'علامت مطالعه برداشته شد.');
+}
+
+function startQuiz(){
+  const sel = $('quizSubject').value;
+  activePool = sel === 'all' ? questions : questions.filter(q => q.s === sel);
+  qi = 0; score = 0;
+  drawQ();
+}
+
+function drawQ(){
+  if(!activePool.length){ $('quizBox').innerHTML = 'سؤالی برای این درس ثبت نشده است.'; return; }
+  const q = activePool[qi];
+  $('quizBox').innerHTML = `<span class="badge">${q.s}</span> <b>سؤال ${fa(qi+1)} از ${fa(activePool.length)}</b>
+    <p style="margin-top:10px">${q.q}</p>` +
+    q.a.map((a, i) => `<button class="choice" onclick="answer(${i})">${fa(i+1)}. ${a}</button>`).join('') +
+    '<p class="muted" id="feedback"></p>';
+}
+
+function answer(i){
+  const q = activePool[qi];
+  document.querySelectorAll('.choice').forEach((b, j) => {
+    b.disabled = true;
+    if(j === q.c) b.classList.add('correct');
+    else if(j === i) b.classList.add('wrong');
+  });
+  if(i === q.c) score++;
+  $('feedback').textContent = 'توضیح: ' + q.e;
+  const btn = document.createElement('button');
+  btn.textContent = qi === activePool.length - 1 ? 'پایان آزمون' : 'سؤال بعدی';
+  btn.onclick = () => { qi++; if(qi < activePool.length) drawQ(); else finishQuiz(); };
+  $('quizBox').appendChild(btn);
+}
+
+function finishQuiz(){
+  count++;
+  localStorage.setItem('quizDone', String(count));
+  const hist = loadJson('quizHistory', []);
+  hist.unshift({ subject: $('quizSubject').selectedOptions[0].text, score, total: activePool.length, date: new Date().toLocaleDateString('fa-IR') });
+  saveJson('quizHistory', hist.slice(0, 8));
+  $('quizBox').innerHTML = `<h3>آزمون تمام شد</h3><p>امتیاز تو: ${fa(score)} از ${fa(activePool.length)}</p><button onclick="startQuiz()">تکرار آزمون</button>`;
+  renderQuizHistory();
+  renderHome();
+}
+
+function renderQuizHistory(){
+  const hist = loadJson('quizHistory', []);
+  $('quizHistory').innerHTML = hist.length
+    ? hist.map(h => `<div class="item"><b>${escapeHtml(h.subject)}</b> — ${fa(h.score)} از ${fa(h.total)} <span class="muted">(${h.date})</span></div>`).join('')
+    : 'هنوز نتیجه‌ای ثبت نشده است.';
+}
+
+function initFlash(){
+  const sel = $('flashSubject').value;
+  flashPool = sel === 'all' ? [...flashcards] : flashcards.filter(c => c.s === sel);
+  fi = 0; isFlipped = false;
+  renderFlash();
+}
+
+function shuffleFlash(){
+  for(let i = flashPool.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [flashPool[i], flashPool[j]] = [flashPool[j], flashPool[i]];
+  }
+  fi = 0; isFlipped = false;
+  renderFlash();
+}
+
+function flipFlash(){
+  isFlipped = !isFlipped;
+  renderFlash();
+}
+
+function moveFlash(step){
+  if(!flashPool.length) return;
+  fi = (fi + step + flashPool.length) % flashPool.length;
+  isFlipped = false;
+  renderFlash();
+}
+
+function renderFlash(){
+  if(!flashPool.length) return;
+  const c = flashPool[fi];
+  $('flashBadge').textContent = c.s;
+  $('flashCounter').textContent = `${fa(fi + 1)} از ${fa(flashPool.length)}`;
+  $('flashCard').classList.toggle('flipped', isFlipped);
+  $('flashSideLabel').textContent = isFlipped ? 'پاسخ (پشت کارت)' : 'روی کارت · برای دیدن پاسخ ضربه بزن';
+  $('flashMain').textContent = isFlipped ? c.b : c.f;
+  $('flashSub').textContent = isFlipped ? c.h : '';
+}
+
+function saveNote(){
+  const t = $('noteTitle').value.trim(), v = $('noteText').value.trim(), s = $('noteSubject').value;
+  if(!t || !v){ toast('عنوان و متن یادداشت را وارد کن.'); return; }
+  const notes = loadJson('notes', []);
+  if(editingNoteIdx !== null){
+    notes[editingNoteIdx] = { t, v, s };
+    editingNoteIdx = null;
+    $('saveNoteBtn').textContent = 'ذخیره یادداشت';
+    $('cancelEditBtn').classList.add('hidden');
+    toast('یادداشت ویرایش شد.');
+  } else {
+    notes.unshift({ t, v, s });
+    toast('یادداشت ذخیره شد.');
+  }
+  saveJson('notes', notes);
+  $('noteTitle').value = ''; $('noteText').value = '';
+  renderNotes(); renderHome();
+}
+
+function editNote(i){
+  const n = loadJson('notes', [])[i];
+  if(!n) return;
+  editingNoteIdx = i;
+  $('noteTitle').value = n.t; $('noteText').value = n.v; $('noteSubject').value = n.s || subjects[0][0];
+  $('saveNoteBtn').textContent = 'به‌روزرسانی یادداشت';
+  $('cancelEditBtn').classList.remove('hidden');
+}
+
+function cancelEditNote(){
+  editingNoteIdx = null;
+  $('noteTitle').value = ''; $('noteText').value = '';
+  $('saveNoteBtn').textContent = 'ذخیره یادداشت';
+  $('cancelEditBtn').classList.add('hidden');
+}
+
+function renderNotes(){
+  const q = ($('noteSearch')?.value || '').trim();
+  const notes = loadJson('notes', []);
+  const items = notes.map((n, i) => ({ ...n, i })).filter(x => !q || x.t.includes(q) || x.v.includes(q) || (x.s || '').includes(q));
+  $('noteList').innerHTML = items.length
+    ? items.map(n => `<div class="item">
+        <div class="row" style="justify-content:space-between">
+          <div><b>${escapeHtml(n.t)}</b><span class="badge">${escapeHtml(n.s || 'عمومی')}</span></div>
+          <div class="row">
+            <button class="light sm" onclick="editNote(${n.i})">ویرایش</button>
+            <button class="gray sm" onclick="delNote(${n.i})">حذف</button>
+          </div>
+        </div>
+        <p style="margin:8px 0 0">${escapeHtml(n.v)}</p>
+      </div>`).join('')
+    : '<p class="muted">یادداشتی برای نمایش وجود ندارد.</p>';
+}
+
+function delNote(i){
+  const notes = loadJson('notes', []);
+  notes.splice(i, 1);
+  saveJson('notes', notes);
+  renderNotes(); renderHome();
+  toast('یادداشت حذف شد.');
+}
+
+function saveTask(){
+  const t = $('task').value.trim(), s = $('taskSubject').value, d = $('taskDate').value;
+  if(!t){ toast('عنوان کار درسی را بنویس.'); return; }
+  const tasks = loadJson('tasks', []);
+  tasks.push({ t, s, d, done:false });
+  saveJson('tasks', tasks);
+  $('task').value = '';
+  renderTasks();
+  toast('به برنامه اضافه شد.');
+}
+
+function renderTasks(){
+  const filter = $('taskFilter')?.value || 'all';
+  const tasks = loadJson('tasks', []);
+  const list = tasks.map((x, i) => ({ ...x, i })).filter(x => filter === 'all' || (filter === 'done' ? x.done : !x.done));
+  $('taskList').innerHTML = list.length
+    ? list.map(x => `<div class="item">
+        <div class="row" style="justify-content:space-between">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" style="width:auto;margin:0" ${x.done ? 'checked' : ''} onchange="toggleTask(${x.i},this.checked)">
+            <span style="${x.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${escapeHtml(x.t)}</span>
+            <span class="badge">${escapeHtml(x.s || 'درس')}</span>
+          </label>
+          <button class="gray sm" onclick="delTask(${x.i})">حذف</button>
+        </div>
+        <div class="muted" style="margin-right:24px">${x.d || 'بدون تاریخ'}</div>
+      </div>`).join('')
+    : '<p class="muted">موردی در این وضعیت ثبت نشده است.</p>';
+}
+
+function toggleTask(i, v){ const tasks = loadJson('tasks', []); tasks[i].done = v; saveJson('tasks', tasks); renderTasks(); }
+function delTask(i){ const tasks = loadJson('tasks', []); tasks.splice(i, 1); saveJson('tasks', tasks); renderTasks(); }
+
+let secLeft = 25 * 60, timerId = null;
+function updateTimerDisplay(){
+  const m = Math.floor(secLeft / 60), s = secLeft % 60;
+  $('timerDisplay').textContent = `${fa(String(m).padStart(2,'0'))}:${fa(String(s).padStart(2,'0'))}`;
+}
+function toggleTimer(){
+  if(timerId){ clearInterval(timerId); timerId = null; $('timerBtn').textContent = 'شروع'; return; }
+  $('timerBtn').textContent = 'توقف';
+  timerId = setInterval(() => {
+    if(secLeft > 0){ secLeft--; updateTimerDisplay(); }
+    else { clearInterval(timerId); timerId = null; $('timerBtn').textContent = 'شروع'; toast('زمان مطالعه تمام شد!'); }
+  }, 1000);
+}
+function setTimer(mins){ clearInterval(timerId); timerId = null; $('timerBtn').textContent = 'شروع'; secLeft = mins * 60; updateTimerDisplay(); }
+function resetTimer(){ setTimer(25); }
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function exportData(){
+  const data = {
+    notes: loadJson('notes', []),
+    tasks: loadJson('tasks', []),
+    chaptersDone: loadJson('chaptersDone', {}),
+    quizHistory: loadJson('quizHistory', []),
+    quizDone: count
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'hamyar-hashtom-backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('فایل پشتیبان دانلود شد.');
+}
+
+function importData(e){
+  const file = e.target.files?.[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const d = JSON.parse(reader.result);
+      if(Array.isArray(d.notes)) saveJson('notes', d.notes);
+      if(Array.isArray(d.tasks)) saveJson('tasks', d.tasks);
+      if(d.chaptersDone && typeof d.chaptersDone === 'object') saveJson('chaptersDone', d.chaptersDone);
+      if(Array.isArray(d.quizHistory)) saveJson('quizHistory', d.quizHistory);
+      if(typeof d.quizDone === 'number'){ count = d.quizDone; localStorage.setItem('quizDone', String(count)); }
+      renderHome();
+      toast('پشتیبان با موفقیت بازیابی شد.');
+    } catch { toast('فایل JSON معتبر نیست.'); }
+  };
+  reader.readAsText(file);
+}
+
+function resetProgress(){
+  count = 0;
+  localStorage.setItem('quizDone', '0');
+  localStorage.removeItem('quizHistory');
+  renderHome();
+  toast('سابقه آزمون پاک شد.');
+}
+
+populateSelects();
+renderHome();
+</script>
+</body>
+</html>

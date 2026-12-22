@@ -23,14 +23,54 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Locate or scaffold Gradle root
+        shell: bash
+        run: |
+          set -e
+          ROOT="."
+          if [ ! -f "settings.gradle.kts" ] && [ -f "HamyarHashtom/settings.gradle.kts" ]; then
+            ROOT="HamyarHashtom"
+          elif [ ! -f "settings.gradle.kts" ] && [ -d "app" ]; then
+            cat > settings.gradle.kts <<'EOF'
+          pluginManagement {
+            repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+            repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "HamyarHashtom"
+          include(":app")
+          EOF
+          fi
+
+          if [ ! -f "$ROOT/build.gradle.kts" ]; then
+            cat > "$ROOT/build.gradle.kts" <<'EOF'
+          plugins {
+            id("com.android.application") version "8.5.0" apply false
+            id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+          fi
+
+          if [ ! -f "$ROOT/gradle.properties" ]; then
+            cat > "$ROOT/gradle.properties" <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+          fi
+
+          echo "GRADLE_ROOT=$ROOT" >> "$GITHUB_ENV"
+
       - name: Build Debug APK
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-        run: gradle assembleDebug --stacktrace
+        run: gradle -p "${GRADLE_ROOT}" assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: hamyar-hashtom-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: "${{ env.GRADLE_ROOT }}/app/build/outputs/apk/debug/*.apk"
